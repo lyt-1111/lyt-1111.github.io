@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>编程森林闯关大冒险</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Microsoft YaHei", sans-serif;
+        }
+
+        body {
+            background: linear-gradient(180deg, #e6f9d9, #b8e994);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .game-container {
+            background: white;
+            border-radius: 24px;
+            padding: 30px;
+            width: 100%;
+            max-width: 820px;
+            box-shadow: 0 6px 20px rgba(0,100,0,0.15);
+        }
+
+        .title {
+            text-align: center;
+            color: #2e7d32;
+            font-size: 26px;
+            margin-bottom: 10px;
+        }
+
+        .sub-title {
+            text-align: center;
+            color: #4caf50;
+            margin-bottom: 20px;
+        }
+
+        .level-btns {
+            display: flex;
+            justify-content: center;
+            gap: 14px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .level-btn {
+            background: linear-gradient(180deg, #ff9800, #f57c00);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 12px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .question-box {
+            background: #f1f8e9;
+            padding: 18px;
+            border-radius: 14px;
+            margin-bottom: 16px;
+            border: 1px solid #c8e6c9;
+        }
+
+        .q-text {
+            font-size: 16px;
+            margin-bottom: 12px;
+            font-weight: 500;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .option {
+            background: white;
+            border: 2px solid #eee;
+            padding: 10px 14px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .option:hover {
+            border-color: #81c784;
+        }
+
+        .option.selected {
+            border-color: #4caf50;
+            background: #e8f5e9;
+        }
+
+        /* 答对：非常明显的亮绿 + 加粗 */
+        .option.right {
+            background: #66bb6a;
+            border-color: #2e7d32;
+            color: white;
+            font-weight: bold;
+        }
+
+        /* 答错：浅红 */
+        .option.wrong {
+            background: #ffcdd2;
+            border-color: #f44336;
+        }
+
+        .tip {
+            margin-top: 10px;
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-size: 14px;
+            display: none;
+            font-weight: bold;
+        }
+
+        .tip.show {
+            display: block;
+        }
+
+        .tip-wrong {
+            background: #fff3e0;
+            color: #e65100;
+            border: 1px solid #ffb74d;
+        }
+
+        .tip-ans {
+            background: #ffebee;
+            color: #c62828;
+            border: 1px solid #ef5350;
+        }
+
+        .tip-correct {
+            background: #e8f5e9;
+            color: #2e7d32;
+            border: 1px solid #4caf50;
+            font-size: 15px;
+        }
+
+        .action-bar {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        .btn {
+            padding: 10px 18px;
+            border-radius: 10px;
+            border: none;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .btn-submit {
+            background: #4caf50;
+            color: white;
+        }
+
+        .btn-next {
+            background: #ff9800;
+            color: white;
+        }
+
+        .btn-back {
+            background: #90a4ae;
+            color: white;
+        }
+
+        .page {
+            display: none;
+        }
+
+        .page.active {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+
+<div class="game-container">
+    <h2 class="title">🌲 编程森林闯关大冒险</h2>
+    <p class="sub-title">顺序 · 分支 · 循环 结构辨析</p>
+
+    <div class="level-btns">
+        <button class="level-btn" onclick="go(1)">顺序结构</button>
+        <button class="level-btn" onclick="go(2)">分支结构</button>
+        <button class="level-btn" onclick="go(3)">循环结构</button>
+    </div>
+
+    <!-- 第1关 顺序 -->
+    <div id="p1" class="page active">
+        <div class="question-box" data-tried="0">
+            <div class="q-text">1. 程序按从上到下依次执行，这是？</div>
+            <div class="options">
+                <div class="option" data-correct="1">A. 顺序结构</div>
+                <div class="option">B. 分支结构</div>
+                <div class="option">C. 循环结构</div>
+            </div>
+            <div class="tip tip-correct">✅ 回答正确！</div>
+            <div class="tip tip-wrong">提示：顺序就是“一步一步往下做”。</div>
+            <div class="tip tip-ans">❌ 正确答案：A. 顺序结构</div>
+        </div>
+
+        <div class="question-box" data-tried="0">
+            <div class="q-text">2. 顺序结构执行时可以跳过任意一步。（判断题）</div>
+            <div class="options">
+                <div class="option">对</div>
+                <div class="option" data-correct="1">错</div>
+            </div>
+            <div class="tip tip-correct">✅ 回答正确！</div>
+            <div class="tip tip-wrong">提示：顺序必须按步骤执行，不能跳。</div>
+            <div class="tip tip-ans">❌ 正确答案：错</div>
+        </div>
+
+        <div class="question-box" data-tried="0">
+            <div class="q-text">3. 早上起床 → 穿衣 → 刷牙 → 吃早餐，属于？</div>
+            <div class="options">
+                <div class="option" data-correct="1">A. 顺序结构</div>
+                <div class="option">B. 分支结构</div>
+                <div class="option">C. 循环结构</div>
+            </div>
+            <div class="tip tip-correct">✅ 回答正确！</div>
+            <div class="tip tip-wrong">提示：这是固定步骤，依次完成。</div>
+            <div class="tip tip-ans">❌ 正确答案：A. 顺序结构</div>
+        </div>
+
+        <div class="question-box" data-tried="0">
+            <div class="q-text">4. 顺序结构是最基础最简单的程序结构。（判断）</div>
+            <div class="options">
+                <div class="option" data-correct="1">对</div>
+                <div class="option">错</div>
+            </div>
+            <div class="tip tip-correct">✅ 回答正确！</div>
+            <div class="tip tip-wrong">提示：所有程序都从顺序结构开始。</div>
+            <div class="tip tip-ans">❌ 正确答案：对</div>
+        </div>
+
+        <div class="action-bar">
+            <button class="btn btn-submit" onclick="check(1)">提交答案</button>
+            <button class="btn btn-next" onclick="go(2)">下一关</button>
+        </div>
+    </div>
+
+    <!-- 第2关 分支 -->
+    <div id="p2" class="page">
+        <div class="question-box" data-tried="0">
+            <div class="q-text">1. 根据条件选择不同路线，叫做？</div>
+            <div class="options">
+                <div class="option">A. 顺序结构</div>
+                <div class="option" data-correct="1">B. 分支结构</div>
+                <div class="option">C. 循环结构</div>
+            </div>
+            <div class="tip tip-correct">✅ 回答正确！</div>
+            <div class="tip tip-wrong">提示：分支就是“如果…就…”。</div>
+            <div class="tip tip-ans">❌ 正确答案：B. 分支结构</div>
+        </div>
+
+        <div class="question-box" data-tried="0">
+            <div class="q-text">2. 分支结构不需要条件，直接执行。（判断）</div>
+            <div class="options">
+                <div class="option">对</div>
+                <div class="option" data-correct="1">错</div>
+            </div>
+            <div class="tip tip-correct">✅ 回答正确！</div>
+            <div class="tip tip-wrong">提示：分支必须先判断条件。</div>
+            <div class="tip tip-ans">❌ 正确答案：错</div>
+        </div>
+
+        <div class="question-box" data-tried="0">
+            <div class="q-text">3. 如果分数≥60则及格，否则不及格，属于？</div>
+            <div class="options">
+                <div class="option">A. 顺序</div>
+                <div class="option" data-correct="1">B. 分支</div>
+                <div class="option">C. 循环</div>
+            </div>
+            <div class="tip tip-correct">✅ 回答正确！</div>
+            <div class="tip tip-wrong">提示：根据条件走不同结果。</div>
+            <div class="tip tip-ans">❌ 正确答案：B. 分支</div>
+        </div>
+
+        <div class="question-box" data-tried="0">
+            <div class="q-text">4. 分支结构可以有多个判断条件。（判断）</div>
+            <div class="options">
+                <div class="option" data-correct="1">对</div>
+                <div class="option">错</div>
+            </div>
+            <div class="tip tip-correct">✅ 回答正确！</div>
+            <div class="tip tip-wrong">提示：可以多重判断，比如优秀、良好、及格。</div>
+            <div class="tip tip-ans">❌ 正确答案：对</div>
+        </div>
+
+        <div class="action-bar">
+            <button class="btn btn-back" onclick="go(1)">上一关</button>
+            <button class="btn btn-submit" onclick="check(2)">提交答案</button>
+            <button class="btn btn-next" onclick="go(3)">下一关</button>
+        </div>
+    </div>
+
+    <!-- 第3关 循环 -->
+    <div id="p3" class="page">
+        <div class="question-box" data-tried="0">
+            <div class="q-text">1. 重复执行某段指令直到条件满足，是？</div>
+            <div class="options">
+                <div class="option">A. 顺序</div>
+                <div class="option">B. 分支</div>
+                <div class="option" data-correct="1">C. 循环</div>
+            </div>
+            <div class="tip tip-correct">✅ 回答正确！</div>
+            <div class="tip tip-wrong">提示：循环就是“重复做”。</div>
+            <div class="tip tip-ans">❌ 正确答案：C. 循环</div>
+        </div>
+
+        <div class="question-box" data-tried="0">
+            <div class="q-text">2. 循环结构会一直重复，永远不会停止。（判断）</div>
+            <div class="options">
+                <div class="option">对</div>
+                <div class="option" data-correct="1">错</div>
+            </div>
+            <div class="tip tip-correct">✅ 回答正确！</div>
+            <div class="tip tip-wrong">提示：循环达到条件就会停止。</div>
+            <div class="tip tip-ans">❌ 正确答案：错</div>
+        </div>
+
+        <div class="question-box" data-tried="0">
+            <div class="q-text">3. 让机器人“向前走5步”，最适合用？</div>
+            <div class="options">
+                <div class="option">A. 顺序</div>
+                <div class="option">B. 分支</div>
+                <div class="option" data-correct="1">C. 循环</div>
+            </div>
+            <div class="tip tip-correct">✅ 回答正确！</div>
+            <div class="tip tip-wrong">提示：重复动作 → 循环。</div>
+            <div class="tip tip-ans">❌ 正确答案：C. 循环</div>
+        </div>
+
+        <div class="question-box" data-tried="0">
+            <div class="q-text">4. 循环可以让代码更简洁，不用重复写。（判断）</div>
+            <div class="options">
+                <div class="option" data-correct="1">对</div>
+                <div class="option">错</div>
+            </div>
+            <div class="tip tip-correct">✅ 回答正确！</div>
+            <div class="tip tip-wrong">提示：循环就是为了简化重复任务。</div>
+            <div class="tip tip-ans">❌ 正确答案：对</div>
+        </div>
+
+        <div class="action-bar">
+            <button class="btn btn-back" onclick="go(2)">上一关</button>
+            <button class="btn btn-submit" onclick="check(3)">提交答案</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    let currentPage = 1;
+
+    // 切换关卡
+    function go(num) {
+        document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+        document.getElementById('p' + num).classList.add('active');
+        currentPage = num;
+        clearAll();
+    }
+
+    // 选项点击
+    document.querySelectorAll('.option').forEach(opt => {
+        opt.onclick = () => {
+            let box = opt.closest('.question-box');
+            // 已经答对，不能再选
+            if (box.querySelector('.option.right')) return;
+            box.querySelectorAll('.option').forEach(o => o.classList.remove('selected'));
+            opt.classList.add('selected');
+        }
+    })
+
+    // 提交判题（修复二次提交问题）
+    function check(pageNum) {
+        let boxes = document.querySelectorAll('#p' + pageNum + ' .question-box');
+
+        boxes.forEach(box => {
+            let selected = box.querySelector('.option.selected');
+            let right = box.querySelector('.option[data-correct="1"]');
+            let tried = parseInt(box.dataset.tried);
+
+            // 没选直接跳过
+            if (!selected) return;
+
+            // 已经答对，跳过
+            if (right.classList.contains('right')) return;
+
+            // 清空提示
+            box.querySelectorAll('.tip').forEach(t => t.classList.remove('show'));
+
+            if (selected === right) {
+                // 答对
+                selected.classList.add('right');
+                box.querySelector('.tip-correct').classList.add('show');
+                box.dataset.tried = 0;
+            } else {
+                // 答错
+                selected.classList.add('wrong');
+                if (tried === 0) {
+                    // 第一次错：提示
+                    box.querySelector('.tip-wrong').classList.add('show');
+                    box.dataset.tried = 1;
+                } else {
+                    // 第二次错：给答案
+                    right.classList.add('right');
+                    box.querySelector('.tip-ans').classList.add('show');
+                }
+            }
+        });
+    }
+
+    // 清空
+    function clearAll() {
+        document.querySelectorAll('.option').forEach(o => {
+            o.classList.remove('selected', 'wrong', 'right');
+        });
+        document.querySelectorAll('.tip').forEach(t => {
+            t.classList.remove('show');
+        });
+        document.querySelectorAll('.question-box').forEach(b => {
+            b.dataset.tried = 0;
+        });
+    }
+</script>
+
+</body>
+</html>
